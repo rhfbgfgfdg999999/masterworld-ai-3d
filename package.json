@@ -1,0 +1,16 @@
+{
+  "name": "masterworld-ai-3d",
+  "version": "2.0.0",
+  "description": "MasterWorld · 掌握世界 — 无限制本地生成式 AI 3D 多人开放世界（蓝天山水 + 随机编号根据地 + 载具直开 + 一键联机 + 服务器串联开闭 + 统一金币）",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "node2": "node server/index.js --port 3281 --node-name 掌握世界分节点B --ledger-url http://127.0.0.1:3280"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "three": "^0.174.0",
+    "ws": "^8.18.0"
+  }
+}

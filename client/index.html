@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>MasterWorld · 掌握世界 — 本地生成式 AI 3D 开放世界</title>
+  <link rel="stylesheet" href="/styles.css?v=3" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Fullscreen 3D WebGL Viewport (supports drag-and-drop .glb / images!) -->
+  <div id="viewport" aria-label="MasterWorld 掌握世界 3D 画面"></div>
+
+  <!-- Drag & Drop Overlay -->
+  <div id="drop-overlay" class="drop-overlay" hidden>
+    <div class="drop-box">📦 松开即可上传任意 3D 模型 (.glb) 或图片 (.png/.jpg) 到服务器并生成在你面前！</div>
+  </div>
+
+  <!-- Center Crosshair -->
+  <div id="crosshair" aria-hidden="true">
+    <span class="ch-dot"></span>
+    <span class="ch-ring"></span>
+  </div>
+
+  <!-- Top-Left: World & Node Identity + Minimap Radar -->
+  <header class="hud-top-left">
+    <div class="world-badge">
+      <div class="agi-tagline">✨ 欢迎来到伟大的 AGI 时代</div>
+      <div class="world-title-row">
+        <span class="pulse-dot" id="conn-dot"></span>
+        <strong id="world-name">万象晨谷</strong>
+        <span class="pill-tag" id="server-open-pill">🟢 开放中</span>
+        <span class="pill-tag" id="world-online">1 人在线</span>
+      </div>
+      <div class="world-sub" id="world-subtitle">MasterWorld · 掌握世界 · 蓝天山水自由创世</div>
+      <div class="node-line">
+        <span id="node-name">掌握世界主节点</span>
+        <span class="sep">·</span>
+        <span id="node-address">127.0.0.1:3280</span>
+      </div>
+    </div>
+    <canvas id="minimap" width="144" height="144" title="万象雷达 (青:自己 绿:玩家 黄星:我的根据地 粉:传送门 金:游戏)"></canvas>
+  </header>
+
+  <!-- Top-Right: Homestead + Unified Gold + Server Mesh + AI + Upload -->
+  <nav class="hud-top-right" aria-label="万象境核心功能栏">
+    <button type="button" class="homestead-pill" id="btn-homestead" title="一键传送回你的随机编号根据地">
+      🏡 根据地 <strong id="homestead-num">#----</strong>
+    </button>
+    <button type="button" class="currency-pill" id="btn-wallet" title="查看掌握世界金币权威账本与流水">
+      <span class="coin-icon">◈</span>
+      <span id="wallet-balance">1000</span>
+      <span class="coin-unit">MWC</span>
+    </button>
+    <button type="button" class="hud-btn" id="btn-worlds">🌐 多世界 / 服务器串联</button>
+    <button type="button" class="hud-btn" id="btn-ai">🤖 本地 AI 引擎</button>
+    <button type="button" class="hud-btn" id="btn-upload-asset">📦 上传模型/图片</button>
+    <button type="button" class="hud-btn" id="btn-profile">👤 化身</button>
+    <input type="file" id="asset-file-input" accept=".glb,.gltf,.png,.jpg,.jpeg,.webp,.gif" hidden />
+  </nav>
+
+  <!-- Live Multiplayer Room Invite / Active Rooms Bar -->
+  <div id="mp-rooms-bar" class="mp-rooms-bar" hidden></div>
+
+  <!-- Minigame Active HUD Banner (Top-Center, includes Live Multiplayer Scoreboard!) -->
+  <section id="minigame-hud" class="minigame-hud" hidden aria-live="polite">
+    <div class="mg-header">
+      <span class="mg-badge" id="mg-type-label">联机小游戏</span>
+      <strong id="mg-title">全息飞靶联机赛</strong>
+      <button type="button" class="mg-invite-btn" id="btn-mg-invite">📢 呼叫全服联机</button>
+      <button type="button" class="mg-exit-btn" id="btn-mg-exit">结算退出 (ESC)</button>
+    </div>
+    <div class="mg-stats">
+      <div class="mg-stat"><span>我的得分</span><strong id="mg-score">0</strong></div>
+      <div class="mg-stat"><span>剩余时间</span><strong id="mg-timer">35s</strong></div>
+      <div class="mg-stat"><span>连击 / 进度</span><strong id="mg-progress">0</strong></div>
+    </div>
+    <div class="mg-mp-board" id="mg-mp-board"></div>
+    <div class="mg-hint" id="mg-hint">左键瞄准射击全息靶标！</div>
+  </section>
+
+  <!-- Vehicle / Flight / Mech Dashboard HUD -->
+  <section id="vehicle-hud" class="vehicle-hud" hidden aria-live="polite">
+    <div class="vh-speed-box">
+      <strong id="vh-speed">0</strong>
+      <span>KM/H</span>
+    </div>
+    <div class="vh-info">
+      <div class="vh-title-row">
+        <span id="vh-name">🏎 晴空流光超跑</span>
+        <span id="vh-alt" class="vh-badge" hidden>高度 0m</span>
+        <span id="vh-turbo" class="vh-badge turbo" hidden>🔥 NITRO</span>
+      </div>
+      <div id="vh-controls" class="vh-controls">W/S 加速倒车 · A/D 转向 · Shift 氮气加速 · Space 手刹漂移 · F 下车</div>
+    </div>
+    <button type="button" id="btn-vehicle-exit" class="vh-exit-btn">下车 (F)</button>
+  </section>
+
+  <!-- Context Interaction Prompt -->
+  <div id="interact-prompt" class="interact-prompt" hidden>
+    <span class="keycap" id="interact-key">E</span>
+    <span id="interact-text">交互</span>
+    <span id="interact-sub" class="interact-sub"></span>
+  </div>
+
+  <!-- Right-Side Feed -->
+  <aside class="hud-feed" aria-label="世界动态与聊天">
+    <div id="feed-list" class="feed-list"></div>
+  </aside>
+
+  <!-- Left-Side Controls Guide (neatly below minimap) -->
+  <aside class="controls-hint" aria-label="操作说明">
+    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 · <kbd>Shift</kbd> 冲刺 · <kbd>Space</kbd> 跳跃</div>
+    <div><kbd>右键拖拽</kbd> 环绕视角 · <kbd>F</kbd> 上下车/起飞/使用 · <kbd>E</kbd> 互动/玩游戏/工坊</div>
+    <div>支持直接 <strong>拖入 .glb 模型 / 图片</strong> 到画面上传</div>
+    <div class="enter-callout"><kbd>Enter</kbd> 直接输入文字自由生成万物</div>
+  </aside>
+
+  <!-- Bottom-Center: Enter-to-Generate Omni Command Bar -->
+  <section class="omni-bar-wrap" id="omni-wrap" aria-label="文字生成指令栏">
+    <div class="omni-modes" role="tablist" aria-label="生成模式">
+      <button type="button" class="mode-chip active" data-mode="auto">✨ 自动识别</button>
+      <button type="button" class="mode-chip" data-mode="model3d">🧊 3D 模型 (20◈)</button>
+      <button type="button" class="mode-chip" data-mode="image">🎨 AI 图片 (15◈)</button>
+      <button type="button" class="mode-chip" data-mode="script">⚡ 交互脚本 (25◈)</button>
+      <button type="button" class="mode-chip" data-mode="minigame">🎮 联机游戏 (40◈)</button>
+      <button type="button" class="mode-chip" data-mode="chat">💬 世界聊天</button>
+    </div>
+    <form id="omni-form" class="omni-form" autocomplete="off">
+      <span class="omni-prefix" id="omni-prefix">ENTER</span>
+      <input
+        id="omni-input"
+        type="text"
+        placeholder="按 Enter 输入文字自由生成：如“白色帆船”、“樱花别墅”、“弹射跳板脚本”、“代码街机联机游戏”..."
+        maxlength="220"
+      />
+      <button type="submit" class="omni-submit">生成 / 发送</button>
+    </form>
+  </section>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ==================== Native Modal Dialogs ==================== -->
+
+  <!-- 1. Multi-World & Server Federation Mesh + Open/Close Control -->
+  <dialog id="dialog-worlds" closedby="any" aria-labelledby="worlds-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <h1 id="worlds-dialog-title">🌐 掌握世界 · 多世界 & 服务器串联网络</h1>
+        <form method="dialog"><button class="icon-close" aria-label="关闭">✕</button></form>
+      </div>
+      <div class="dialog-body">
+        <!-- Server Open / Close Control Panel -->
+        <div class="node-share-box">
+          <div class="server-gate-row">
+            <div>
+              <strong>本机服务器状态与联机地址：</strong>
+              <span id="modal-server-status-badge" class="status-pill open">🟢 对外开放中</span>
+            </div>
+            <button type="button" id="btn-toggle-server-open" class="secondary-btn">切换为关闭服务器</button>
+          </div>
+          <div id="share-urls" class="share-urls"></div>
+          <div class="share-tip">
+            💡 任何服务器均可自由选择 <strong>开放 / 关闭</strong>。关闭后新访客与跨服传送将被安全拦截；运行 <code>npm run node2</code> 可立即开启第二个服务器节点测试串联！
+          </div>
+        </div>
+
+        <!-- Chained Servers Directory -->
+        <div class="section-row">
+          <h2 class="section-h">🔗 已串联的联邦服务器星图（点击即可跨服传送）</h2>
+          <button type="button" id="btn-refresh-peers" class="tiny-btn">🔄 刷新实时状态</button>
+        </div>
+        <div id="peers-list" class="card-grid"></div>
+
+        <!-- Local Node Worlds -->
+        <h2 class="section-h">🗺 本服务器托管的 3D 世界</h2>
+        <div id="worlds-list" class="card-grid"></div>
+
+        <div class="split-forms">
+          <form id="form-link-server" class="sub-panel">
+            <h3>🔗 串联另一台服务器 / 建跨服传送门</h3>
+            <label>目标服务器地址 (URL)
+              <input name="remoteUrl" required placeholder="例如：http://127.0.0.1:3281" />
+            </label>
+            <label>传送门名称（可选）
+              <input name="label" placeholder="例如：前往分节点B" maxlength="32" />
+            </label>
+            <div class="btn-row">
+              <button type="submit" class="primary-btn">🤝 双向串联服务器</button>
+              <button type="button" id="btn-build-remote-portal" class="secondary-btn">🌀 建实体传送门</button>
+              <button type="button" id="btn-direct-jump" class="secondary-btn">🚀 直接传送</button>
+            </div>
+          </form>
+
+          <form id="form-create-world" class="sub-panel">
+            <h3>✨ 在本服创建新 3D 世界</h3>
+            <label>世界名称 <input name="name" required placeholder="例如：碧海云岛" maxlength="24" /></label>
+            <label>世界风貌
+              <select name="theme">
+                <option value="valley">蓝天白云山水 (Azure Valley)</option>
+                <option value="sky">浮空黄金云殿 (Aether Sky)</option>
+                <option value="forest">翡翠晴空密林 (Emerald Forest)</option>
+                <option value="cyber">赛博霓虹不夜城 (Cyber Neon)</option>
+                <option value="mars">红岩日落峡谷 (Sunset Mars)</option>
+              </select>
+            </label>
+            <label>简介 <input name="subtitle" placeholder="一句话介绍你的自由世界" maxlength="44" /></label>
+            <button type="submit" class="primary-btn">创建并开启传送门</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 2. Local AI Engine Settings Dialog -->
+  <dialog id="dialog-ai" closedby="any" aria-labelledby="ai-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <h1 id="ai-dialog-title">🤖 本地生成式 AI 引擎配置 (RTX GPU 就绪)</h1>
+        <form method="dialog"><button class="icon-close" aria-label="关闭">✕</button></form>
+      </div>
+      <div class="dialog-body">
+        <p class="muted-note">
+          默认使用内置 <strong>无限制即时生成引擎</strong>（毫秒生成 3D 模型、画作、交互脚本与联机代码游戏，全部托管在服务器）。
+          也可一键对接你本机的 <strong>Ollama / Stable Diffusion WebUI / ComfyUI / 本地 3D GLB 服务</strong>。
+        </p>
+        <form id="form-ai-config" class="ai-form">
+          <fieldset>
+            <legend>1. 本地大语言模型 (Ollama — 自由规划 3D 结构与游戏逻辑)</legend>
+            <label class="checkbox-row"><input type="checkbox" name="ollamaEnabled" /> 启用 Ollama 本地大模型</label>
+            <div class="two-col">
+              <label>Ollama 地址 <input name="ollamaUrl" placeholder="http://127.0.0.1:11434" /></label>
+              <label>模型名称 <input name="ollamaModel" placeholder="qwen2.5:7b" /></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>2. 本地 AI 图片生成 (2D 画作 / 贴图)</legend>
+            <label>图像后端
+              <select name="imageBackend">
+                <option value="procedural">内置即时艺术引擎（开箱即用）</option>
+                <option value="sd-webui">本机 Stable Diffusion WebUI (A1111/Forge)</option>
+              </select>
+            </label>
+            <div class="two-col">
+              <label>SD WebUI 地址 <input name="sdWebuiUrl" placeholder="http://127.0.0.1:7860" /></label>
+              <label>ComfyUI 地址 <input name="comfyuiUrl" placeholder="http://127.0.0.1:8188" /></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>3. 本地 3D 模型生成 (GLB 真实网格)</legend>
+            <label>3D 后端
+              <select name="model3dBackend">
+                <option value="procedural">内置多部件语义 3D 引擎（开箱即用）</option>
+                <option value="local-3d-api">本机 3D GLB 服务 (TripoSR / Hunyuan3D Bridge)</option>
+              </select>
+            </label>
+            <label>本地 3D Bridge 接口 <input name="local3dApiUrl" placeholder="http://127.0.0.1:8001/generate-3d" /></label>
+          </fieldset>
+          <div id="ai-test-result" class="test-result" hidden></div>
+          <div class="btn-row">
+            <button type="button" id="btn-test-ai" class="secondary-btn">🔍 检测本机 AI 服务</button>
+            <button type="submit" class="primary-btn">保存配置</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 3. Unified Gold Currency Ledger Dialog -->
+  <dialog id="dialog-wallet" closedby="any" aria-labelledby="wallet-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <h1 id="wallet-dialog-title">◈ 掌握世界金币权威账本 (MasterCoin · MWC)</h1>
+        <form method="dialog"><button class="icon-close" aria-label="关闭">✕</button></form>
+      </div>
+      <div class="dialog-body">
+        <div class="wallet-hero">
+          <div>
+            <div class="wallet-label">全服跨世界统一自带金币（唯一硬性限制规则）</div>
+            <div class="wallet-big"><span class="coin-icon">◈</span> <span id="wallet-modal-balance">1000</span> MWC</div>
+          </div>
+          <div class="wallet-meta">
+            <div>账本模式：<strong id="wallet-ledger-mode">本机主账本</strong></div>
+            <div>账本地址：<code id="wallet-ledger-url">http://127.0.0.1:3280</code></div>
+          </div>
+        </div>
+        <div class="economy-rules">
+          <span>🧊 生成/上传 3D：<strong>20 ◈</strong></span>
+          <span>🎨 生成/上传图片：<strong>15 ◈</strong></span>
+          <span>⚡ 生成交互脚本：<strong>25 ◈</strong></span>
+          <span>🎮 创建联机游戏：<strong>40 ◈</strong></span>
+          <span>🏆 联机游玩奖励：<strong>最高 +500 ◈ (联机+25%)</strong></span>
+          <span>❤️ 创作者分成与自由定价：<strong>100% 走自带金币</strong></span>
+        </div>
+        <div class="two-col">
+          <div>
+            <h2 class="section-h">最近跨服金币流水</h2>
+            <div id="wallet-tx-list" class="list-box"></div>
+          </div>
+          <div>
+            <h2 class="section-h">掌握世界金币榜</h2>
+            <div id="wallet-leaderboard" class="list-box"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 4. Unrestricted Entity Workshop / Multiplayer Upgrade / Server Code Editor -->
+  <dialog id="dialog-entity" closedby="any" aria-labelledby="entity-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <h1 id="entity-dialog-title">🛠 掌握世界作品工坊 & 服务端代码编辑器</h1>
+        <form method="dialog"><button class="icon-close" aria-label="关闭">✕</button></form>
+      </div>
+      <div class="dialog-body" id="entity-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <!-- 5. Multiplayer Code Arcade Sandbox Dialog (Runs server-hosted HTML5/JS games!) -->
+  <dialog id="dialog-arcade" closedby="any" aria-labelledby="arcade-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <h1 id="arcade-dialog-title">🎮 服务端托管多人代码街机</h1>
+        <div class="btn-row">
+          <button type="button" id="btn-arcade-invite" class="secondary-btn">📢 邀请全服加入联机</button>
+          <form method="dialog"><button class="icon-close" aria-label="关闭">✕</button></form>
+        </div>
+      </div>
+      <div class="dialog-body">
+        <div id="arcade-mp-status" class="muted-note">🌐 正在同步联机房间...</div>
+        <iframe id="arcade-frame" class="arcade-frame" sandbox="allow-scripts" title="服务端托管联机游戏画面"></iframe>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 6. Avatar Profile Dialog -->
+  <dialog id="dialog-profile" closedby="any" aria-labelledby="profile-dialog-title">
+    <div class="dialog-shell narrow">
+      <div class="dialog-head">
+        <h1 id="profile-dialog-title">👤 掌握世界化身与根据地外观</h1>
+        <form method="dialog"><button class="icon-close" aria-label="关闭">✕</button></form>
+      </div>
+      <div class="dialog-body">
+        <form id="form-profile" class="sub-panel">
+          <label>玩家昵称 <input name="name" required maxlength="18" /></label>
+          <label>战甲 & 根据地主题色 <input type="color" name="avatarColor" value="#0ea5e9" /></label>
+          <p class="muted-note">你的身份、随机根据地编号与掌握世界金币 (◈ MWC) 均持久化在服务端账本，跨世界与跨服串联均可无缝携带。</p>
+          <button type="submit" class="primary-btn">保存并同步</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/js/main.js?v=3"></script>
+</body>
+</html>
