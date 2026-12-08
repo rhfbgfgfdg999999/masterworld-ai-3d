@@ -1,6 +1,8 @@
 # MasterWorld · 掌握世界 — 本地生成式 AI 3D 开放世界
 
-> ✨ **欢迎来到伟大的 AGI 时代** · 无限制本地生成式 AI 多人 3D 开放世界（完整服务端 + 3D 客户端）
+**🇨🇳 [简体中文 (默认)](./README.md) | 🇺🇸 [English Documentation](./README.en.md)**
+
+> ✨ **欢迎来到伟大的 AGI 时代** · 灵感源自《头号玩家 · 绿洲 (Ready Player One / OASIS)》的无限制本地生成式 AI 多人 3D 开放世界（完整服务端 + 3D 客户端开源）
 
 ## 📂 源码快速导航（服务端源码 / 客户端源码）
 
@@ -138,3 +140,11 @@ cloudflared tunnel --url http://127.0.0.1:3280
 | `E` | 进入传送门 / 开玩联机小游戏 / 打开作品工坊与服务端代码编辑器 |
 | `Enter` | **直接输入文字自由生成 3D 模型 / AI 图片 / 交互脚本 / 联机游戏** |
 | `鼠标拖拽文件` | 直接把本地 `.glb` 模型或 `.png/.jpg` 图片拖进画面上传到服务器 |
+
+---
+
+## 🔍 关联关键词 / Keywords
+
+> **中文关键词**：头号玩家、绿洲、开源绿洲、现实版头号玩家、掌握世界、MasterWorld、本地生成式AI游戏、AI生成3D模型、文字生成3D世界、AI沙盒开放世界、GTA第三人称3D视角、多人联机开放世界、人人可开服、多服务器串联跨服传送、统一虚拟货币金币、Three.js 3D多人游戏、Node.js WebSocket游戏服务器、本地AI显卡部署、Ollama、Stable Diffusion、ComfyUI、TripoSR、Hunyuan3D、AI小游戏生成、AI元宇宙、AGI时代开源游戏。
+>
+> **English Keywords**: Ready Player One, OASIS, Open-Source OASIS, MasterWorld, Local Generative AI 3D Game, Text-to-3D Open World, AI Metaverse, GTA-Style Third-Person Sandbox, Three.js WebGL Multiplayer Game, Self-Hosted Federated Game Servers, Node.js WebSocket Multiplayer, Ollama 3D Blueprint, Stable Diffusion WebUI, ComfyUI, TripoSR, Hunyuan3D, GLB 3D Loader, Playable AI Minigames, Server-Hosted Game Code Sandbox, Unified Virtual Currency, Endless Open World, AGI Era Game.
