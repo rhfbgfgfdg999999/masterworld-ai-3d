@@ -18,9 +18,10 @@
 
 ![MasterWorld 掌握世界 实机演示 GIF](./docs/demo.gif)
 
-### 📹 高清实机演示视频（MP4）
+### 📹 完整实机演示视频（1分45秒 · 带解说配音与字幕）
 
-- ▶️ **点击观看 / 下载高清演示视频**：[**`docs/demo.mp4`**](./docs/demo.mp4)（`1024×612` H.264，完整展示晴空晨谷、回车生成、无限创世通道、按 `F` 185 KM/H 氮气飙车、根据地回城与服务器串联）
+- ▶️ **仓库内高清流畅版（1280×960 · 30fps · 含配音 · 12.4 MB）**：[**`docs/demo.mp4`**](./docs/demo.mp4) ｜ 配套字幕：[**`docs/demo.srt`**](./docs/demo.srt)
+- 💎 **60fps 无损原画完整版（1600×1200 · 60fps · 282 MB）**：[**前往 GitHub Release v2.0.0 下载观看**](https://github.com/rhfbgfgfdg999999/masterworld-ai-3d/releases/tag/v2.0.0)
 
 ---
 
