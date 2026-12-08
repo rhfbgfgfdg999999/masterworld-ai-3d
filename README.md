@@ -1,10 +1,30 @@
 # MasterWorld · 掌握世界 — 本地生成式 AI 3D 开放世界
 
-> ✨ **欢迎来到伟大的 AGI 时代** — 完整的 **服务器端 (`server/`) + 客户端 (`client/`) + 本地 3D AI 桥接模板 (`ai_bridges/`)**
+> ✨ **欢迎来到伟大的 AGI 时代** · 无限制本地生成式 AI 多人 3D 开放世界（完整服务端 + 3D 客户端）
 
-**MasterWorld（掌握世界）** 是一款无限制的本地生成式 AI 多人 3D 开放世界，支持人人开服、服务器双向串联、GTA 第三人称驾驶/飞行、以及回车键直接用文字生成 3D 模型、AI 图片、交互脚本与多人联机游戏。
+## 📂 源码快速导航（服务端源码 / 客户端源码）
 
-## 核心亮点
+| 模块标识 | 目录入口 | 说明 |
+| :--- | :--- | :--- |
+| 🖥️ **服务端源码 (Server)** | **[`server/`](./server/)** | Node.js + Express + WebSocket 多人节点服务端、统一金币账本 (`◈ MWC`)、混合 AI 引擎、服务器串联与开闭开关、全量代码与资产托管 |
+| 🎮 **客户端源码 (Client)** | **[`client/`](./client/)** | Three.js 3D 开放世界客户端、蓝天白云山水地形、波光水体着色器、GTA 第三人称开车/飞行物理、回车生成栏与作品工坊 |
+| 🤖 **本地 3D AI 桥接** | **[`ai_bridges/`](./ai_bridges/)** | 本机 GPU (RTX 显卡 · TripoSR / Hunyuan3D 等) `.glb` 3D 模型生成接口桥接模板 |
+
+---
+
+## 🎬 实机演示（GIF 动图 & 高清演示视频）
+
+### 🎞️ 实机动态预览（GIF）
+
+![MasterWorld 掌握世界 实机演示 GIF](./docs/demo.gif)
+
+### 📹 高清实机演示视频（MP4）
+
+- ▶️ **点击观看 / 下载高清演示视频**：[**`docs/demo.mp4`**](./docs/demo.mp4)（`1024×612` H.264，完整展示：晴空晨谷山水 → 回车文字生成超跑/星际飞船 → `∞ 无限创世通道` → 按 `F` 驾驶超跑 185 KM/H 氮气蓝焰冲出峡谷 → 个人随机编号根据地 → 多世界与服务器双向串联）
+
+---
+
+## ✨ 核心特性
 
 - **蓝天白云 · 青山碧水 + 一望无际自由创世平原**：
   - 初始主世界「晴空晨谷」拥有 120×120 连续起伏雪山地形、程序化 PBR 草地与大理石罗盘广场、环湖景观公路、动态波光 GLSL 湖水、山坡风车、飞瀑、飞鸟与樱花花瓣粒子；
@@ -23,32 +43,33 @@
 
 ---
 
-## 目录结构
+## 📁 项目结构
 
 ```text
-├── server/                       # 完整 Node.js 多人联机节点服务端
-│   ├── index.js                  # HTTP + WebSocket 联机、联机房间、跨服串联与开闭开关
-│   ├── worldStore.js             # 多世界、随机编号根据地、联邦节点持久化
-│   ├── ledger.js                 # 权威统一金币账本 (MasterCoin ◈ MWC) 与跨服联邦同步
-│   ├── aiEngine.js               # 混合本地 AI 生成引擎 (内置即时引擎 + Ollama / SD / 3D GLB)
-│   └── scriptStore.js            # 服务端托管全部交互脚本与 HTML5 游戏源码存储
-├── client/                       # 完整 Three.js 3D 游戏客户端（零构建步骤）
-│   ├── index.html                # HUD 界面、回车指令栏与弹窗工坊
-│   ├── styles.css                # 科幻玻璃态样式与仪表盘
+├── server/                        # 🖥️ 服务端源码 (Server Source Code)
+│   ├── index.js                   # HTTP + WebSocket 多人联机、联机房间、跨服串联与开闭开关
+│   ├── worldStore.js              # 多世界、随机编号根据地、联邦节点持久化
+│   ├── ledger.js                  # 权威统一金币账本 (MasterCoin ◈ MWC) 与跨服联邦同步
+│   ├── aiEngine.js                # 混合本地 AI 生成引擎 (内置即时引擎 + Ollama / SD / 3D GLB)
+│   └── scriptStore.js             # 服务端托管全部交互脚本与 HTML5 游戏源码存储
+├── client/                        # 🎮 客户端源码 (Client Source Code)
+│   ├── index.html                 # HUD 界面、回车指令栏、驾驶仪表盘与作品工坊弹窗
+│   ├── styles.css                 # 科幻玻璃态样式与仪表盘
 │   └── js/
-│       ├── main.js               # 主循环、联机同步、拖拽上传与工坊逻辑
-│       ├── worldBuilder.js       # 地形、无限通道、波光水体、精雕超跑/飞船/游艇与小屋
-│       ├── textures.js           # 程序化 PBR 纹理、GLSL 水体着色器与天空反射环境贴图
-│       ├── avatarController.js   # 次世代圆润化身 + GTA 第三人称步行/开车/飞行/机甲物理
-│       ├── minigameEngine.js     # 3D 世界内可游玩联机小游戏引擎（射击/收集/跑酷/激光躲避）
-│       └── network.js            # WebSocket 通信与跨服无缝切换（原生支持 https -> wss）
-└── ai_bridges/
-    └── local_3d_bridge_example.py # 本机 GPU (TripoSR / Hunyuan3D 等) .glb 生成接口桥接模板
+│       ├── main.js                # 主循环、联机同步、拖拽上传与工坊逻辑
+│       ├── worldBuilder.js        # 地形、无限通道、波光水体、精雕超跑/飞船/游艇与小屋
+│       ├── textures.js            # 程序化 PBR 纹理、GLSL 水体着色器与天空反射环境贴图
+│       ├── avatarController.js    # 次世代圆润化身 + GTA 第三人称步行/开车/飞行/机甲物理
+│       ├── minigameEngine.js      # 3D 世界内可游玩联机小游戏引擎（射击/收集/跑酷/激光躲避）
+│       └── network.js             # WebSocket 通信与跨服无缝切换（原生支持 https -> wss）
+├── ai_bridges/                    # 🤖 本地 GPU 3D 模型生成桥接模板
+│   └── local_3d_bridge_example.py
+└── docs/                          # 🎬 演示素材 (demo.gif / demo.mp4 / cover.png)
 ```
 
 ---
 
-## 快速部署运行（在任意电脑 / 服务器上）
+## 🚀 快速启动与部署
 
 需要 **Node.js 20+**（推荐 Node 22/24）。
 
@@ -59,34 +80,27 @@ npm install
 npm start
 ```
 
-启动后访问：`http://127.0.0.1:3280`（局域网其他设备直接访问控制台打印的局域网 IP 即可联机）。
+启动后访问：`http://127.0.0.1:3280`（局域网其他设备直接访问控制台打印的局域网 IP 即可同屏联机）。
 
 ### 启动第二个串联测试节点
-
 ```bash
 npm run node2
 ```
 
-在游戏内打开右上角 **「🌐 多世界 / 服务器串联」**，填入 `http://127.0.0.1:3281` 点击 **「🤝 双向串联服务器」** 即可体验跨服传送与统一金币同步。
-
 ### 部署到 Cloudflare 自定义域名（如 `https://game.bozwo.com`）
-
-在部署有 Cloudflare 的电脑上运行 `npm start`（监听 `3280` 端口）后，使用 Cloudflare Tunnel 将公网域名指向本机端口即可自动获得 HTTPS + WSS 实时联机：
-
 ```bash
-# 示例：将本机 3280 端口通过 Cloudflare Tunnel 暴露到 https://game.bozwo.com
 cloudflared tunnel --url http://127.0.0.1:3280
-# 或在 Cloudflare Zero Trust Dashboard -> Networks -> Tunnels 中配置 Public Hostname:
+# 或在 Cloudflare Zero Trust -> Tunnels 中配置 Public Hostname:
 # game.bozwo.com -> HTTP -> http://127.0.0.1:3280
 ```
 
 ---
 
-## 常用按键
+## ⌨️ 常用按键
 
 | 按键 | 功能 |
-|---|---|
-| `W A S D` / `Shift` / `Space` | 第三人称移动 / 冲刺 / 跳跃（驾驶时为油门转向 / 氮气加速 / 漂移或爬升） |
+| :--- | :--- |
+| `W A S D` / `Shift` / `Space` | 移动 / 冲刺 / 跳跃（驾驶时：油门转向 / 氮气蓝焰加速 / 漂移或爬升） |
 | `右键拖拽` / `滚轮` | 360° 环绕视角 / 缩放镜头距离 |
 | `F` | **直接上车开走 / 起飞 / 坐下 / 装备武器 / 下车停放** |
 | `E` | 进入传送门 / 开玩联机小游戏 / 打开作品工坊与服务端代码编辑器 |
